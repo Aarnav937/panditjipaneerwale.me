@@ -18,6 +18,7 @@ import { OPENING_PROMOTION_PRODUCT_ID } from './data/store';
 import { getDailyDiscountedProducts } from './lib/discounts';
 import { loadStoreCatalog, loadDailyFeatureIds } from './lib/catalogApi';
 import { useStoreDay } from './lib/storeDay';
+import { canShowTree, hasLeftTree, isTreeDay, rememberTreeChoice } from './lib/christmasTree';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from './context/LanguageContext';
 import { useAdmin } from './context/AdminContext';
@@ -34,6 +35,12 @@ const Cart = lazy(() => import('./components/Cart'));
 const QuickViewModal = lazy(() => import('./components/QuickViewModal'));
 const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard'));
 const AuthModal = lazy(() => import('./components/AuthModal'));
+// If its code cannot be fetched, the regular shop opens instead of an empty page.
+const TreeMissing = ({ onFail }) => {
+  useEffect(() => { onFail(); }, [onFail]);
+  return null;
+};
+const ChristmasShop = lazy(() => import('./components/christmas/ChristmasShop').catch(() => ({ default: TreeMissing })));
 
 const LazyPanelFallback = () => (
   <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm pointer-events-none">
@@ -58,6 +65,16 @@ const CATEGORY_ICONS = {
 function App() {
   const storeDay = useStoreDay();
   const [dailyFeatureIds, setDailyFeatureIds] = useState(null);
+  // Christmas Day: the whole shop hangs on a tree, one tap away from the regular one.
+  const [treeWorks, setTreeWorks] = useState(canShowTree);
+  const [leftTree, setLeftTree] = useState(hasLeftTree);
+  const treeToday = treeWorks && isTreeDay(storeDay);
+  const treeOpen = treeToday && !leftTree;
+  const chooseTree = useCallback((open) => {
+    rememberTreeChoice(!open);
+    setLeftTree(!open);
+    window.scrollTo(0, 0);
+  }, []);
   const [products, setProducts] = useState(() => {
     let base = initialProducts;
     const saved = localStorage.getItem('products_custom');
@@ -321,6 +338,39 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300 font-sans relative text-brand-charcoal dark:text-gray-100">
+      {treeOpen && (
+        <Suspense fallback={(
+          <div className="fixed inset-0 z-[75] grid place-items-center bg-[#050404]">
+            <button type="button" onClick={() => chooseTree(false)} className="min-h-11 px-4 text-sm font-semibold text-amber-50/75 underline underline-offset-4">Go to the regular shop</button>
+          </div>
+        )}>
+          <ChristmasShop
+            products={products}
+            filteredProducts={filteredProducts}
+            categories={sortedCategories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            searchQuery={searchQuery}
+            onSearch={setSearchQuery}
+            cartItems={cartItems}
+            cartCount={cartCount}
+            cartTotal={cartTotal}
+            addToCart={addToCart}
+            updateQuantity={updateQuantity}
+            onOpenCart={() => setIsCartOpen(true)}
+            onViewDetails={handleViewDetails}
+            onLeave={() => chooseTree(false)}
+            onFail={() => setTreeWorks(false)}
+          />
+        </Suspense>
+      )}
+
+      {!treeOpen && <>
+      {treeToday && (
+        <button type="button" onClick={() => chooseTree(true)} className="w-full min-h-11 bg-brand-maroon px-4 py-2.5 text-center text-sm font-bold text-amber-50 underline underline-offset-4 hover:bg-brand-maroonDeep">
+          Merry Christmas! Go back to Panditji&apos;s tree
+        </button>
+      )}
       {/* 2.5D blurred orb background */}
       <AmbientBackground />
 
@@ -538,6 +588,7 @@ function App() {
 
       {/* Floating WhatsApp Launcher */}
       {!isCartOpen && <FloatingWhatsApp hasCartItems={cartCount > 0} />}
+      </>}
 
       {/* Lazy Loaded Panels */}
       {isCartOpen && (
@@ -590,7 +641,7 @@ function App() {
 
       <PromotionalOfferModal
         product={promotionalProduct}
-        isOpen={isPromotionalOfferOpen}
+        isOpen={isPromotionalOfferOpen && !treeOpen && !isCartOpen}
         onClose={() => setIsPromotionalOfferOpen(false)}
         onAddToCart={addToCart}
         onViewProduct={(product) => {
@@ -600,14 +651,14 @@ function App() {
       />
 
       <Toast
-        show={showToast}
+        show={showToast && !treeOpen}
         message={toastMessage}
         onClose={() => setShowToast(false)}
         onUndo={undoAddToCart}
       />
 
       {/* Sticky Mobile Bar & Bottom Nav */}
-      {!isCartOpen && (
+      {!isCartOpen && !treeOpen && (
         <>
           <MobileCartBar
             itemCount={cartCount}
@@ -623,7 +674,7 @@ function App() {
         </>
       )}
 
-      {!isCartOpen && (
+      {!isCartOpen && !treeOpen && (
         <div className={`md:hidden ${cartCount > 0 ? 'h-36' : 'h-20'}`} />
       )}
     </div>

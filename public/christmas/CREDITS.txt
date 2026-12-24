@@ -1,0 +1,10 @@
+Credits
+
+Kotta One, (c) 2011 Ania Kruk, SIL Open Font License 1.1
+Alegreya Sans, (c) 2013 The Alegreya Sans Project Authors, SIL Open Font License 1.1
+Caveat, (c) 2014 The Caveat Project Authors, SIL Open Font License 1.1
+three.js, MIT License
+Music: traditional carols in the public domain, arranged and played by this site
+Tree, room, rug, cats, icons and drawings: made for this site
+Topper cut-out: U-2-Net (u2netp) by Xuebin Qin and others, Apache License 2.0, https://github.com/xuebinqin/U-2-Net
+ONNX Runtime Web, (c) Microsoft Corporation, MIT License, https://github.com/microsoft/onnxruntime

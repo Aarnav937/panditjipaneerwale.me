@@ -138,3 +138,6 @@ pending_images/
 # Backups & archives
 *.zip
 gemini backup/
+
+# The Christmas tree needs its 3D files on the live site
+!public/christmas/assets/
