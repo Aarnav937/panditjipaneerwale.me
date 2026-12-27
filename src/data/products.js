@@ -368,7 +368,7 @@ export const products = [
     name: "Saatvik Frozen Green Peas (400g)",
     category: "Satvik",
     price: 5,
-    image: "images/packs/saatvik-green-peas-400g.jpg",
+    image: "images/packs/saatvik-green-peas-400g.webp",
     description: "Fresh frozen green peas."
   },
   {
@@ -607,7 +607,7 @@ export const products = [
     id: 97,
     name: "Amul Cheese Block (1kg)",
     category: "Amul",
-    price: 40,
+    price: 43,
     image: "images/packs/product-97.webp",
     description: "Block of processed cheese."
   },
@@ -665,7 +665,7 @@ export const products = [
     id: 106,
     name: "Amul Pure Cow Ghee (1kg)",
     category: "Amul",
-    price: 38,
+    price: 40,
     image: "images/packs/product-106.webp",
     description: "Pure cow ghee."
   },
@@ -1281,8 +1281,8 @@ export const products = [
     id: 191,
     name: "Sagar Pure Ghee (1L)",
     category: "Amul",
-    price: 43,
-    image: "images/packs/sagar-ghee-1l.webp",
+    price: 35,
+    image: "images/packs/amul-sagar-ghee-1l.webp",
     description: "Pure traditional ghee."
   },
   {
@@ -1327,5 +1327,13 @@ export const products = [
     description: "Al Dayaa organic white butter in a 250g pack. Creamy butter for spreading, cooking and everyday meals. Promotional price AED 15, regular price AED 20.",
     featuredPromotion: true,
     promotionPriority: 20
+  },
+  {
+    id: 196,
+    name: "Amul Buffalo Ghee (1L)",
+    category: "Amul",
+    price: 37,
+    image: "images/packs/amul-buffalo-ghee-1l.webp",
+    description: "Pure and granular buffalo ghee."
   }
 ];

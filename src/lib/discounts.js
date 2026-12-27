@@ -119,8 +119,9 @@ export function getDailyDiscountedProducts(products, options = {}) {
 
 /**
  * Automatically picks diverse featured deals for the day.
- * Always keeps Fresh Paneer (id: 3) as the #1 spotlight, and fills the rest
- * with a category-diverse selection rotating daily.
+ * Always keeps Fresh Paneer (id: 3) as the #1 spotlight, then one featured
+ * promotion (a different one each day), and fills the rest with a
+ * category-diverse selection rotating daily.
  *
  * @param {Array} products - Enriched product list
  * @param {number} [count=8] - Number of deals to feature
@@ -136,8 +137,10 @@ export function getDailyFeaturedDeals(products, count = 8, dateSeed) {
     .filter((p) => p.id !== 3 && p.featuredPromotion)
     .sort((a, b) => {
       const priorityDifference = (a.promotionPriority || 100) - (b.promotionPriority || 100);
-      return priorityDifference || seededRandom(seed, a.id) - seededRandom(seed, b.id);
+      return priorityDifference || a.id - b.id;
     });
+  const dayNumber = Math.floor(Date.parse(seed) / 86400000) || 0;
+  const promotionOfTheDay = featuredPromotions[dayNumber % featuredPromotions.length];
   const promotedIds = new Set(featuredPromotions.map((p) => p.id));
   const others = products.filter((p) => p.id !== 3 && !promotedIds.has(p.id));
 
@@ -148,10 +151,7 @@ export function getDailyFeaturedDeals(products, count = 8, dateSeed) {
 
   const selected = signaturePaneer ? [signaturePaneer] : [];
 
-  for (const promotion of featuredPromotions) {
-    if (selected.length >= count) break;
-    selected.push(promotion);
-  }
+  if (promotionOfTheDay && selected.length < count) selected.push(promotionOfTheDay);
 
   const seenCategories = new Set(selected.map((p) => p.category));
 

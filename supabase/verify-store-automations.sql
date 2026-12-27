@@ -9,7 +9,7 @@ declare first_day bigint[]; second_day bigint[]; sub_id uuid; notice_id uuid; jo
 begin
   select product_ids into first_day from public.store_daily_features where day='2099-01-01';
   select product_ids into second_day from public.store_daily_features where day='2099-01-02';
-  if first_day[1:4]<>array[3,194,195,193]::bigint[] or cardinality(first_day)<>8 or first_day=second_day then
+  if first_day[1]<>3 or second_day[1]<>3 or first_day[2]=second_day[2] or not array[first_day[2],second_day[2]]<@array[193,194,195]::bigint[] or cardinality(first_day)<>8 or first_day[3:8]=second_day[3:8] then
     raise exception 'Daily promotion priority or rotation failed';
   end if;
   perform public.refresh_store_daily_features('2099-01-01');

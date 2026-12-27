@@ -19,13 +19,18 @@ create policy daily_features_public on public.store_daily_features for select to
 create or replace function public.refresh_store_daily_features(p_day date default (now() at time zone 'Asia/Dubai')::date)
 returns void language plpgsql security invoker set search_path='' as $$
 begin
+  -- Fresh Paneer first, then one featured promotion (a different one each day), then six daily picks.
   insert into public.store_daily_features(day,product_ids)
-  select p_day,coalesce(array_agg(id order by spotlight, priority, rank),array[]::bigint[]) from (
-    select id,case when id=3 then 0 when storefront->>'featuredPromotion'='true' then 1 else 2 end as spotlight,
-      case when storefront->>'featuredPromotion'='true' and (storefront->>'promotionPriority') ~ '^[0-9]{1,6}$' then (storefront->>'promotionPriority')::integer else 100 end as priority,
-      md5(p_day::text||':'||id::text) as rank
-    from public.products where is_available order by spotlight,priority,rank limit 8
-  ) choices
+  with promotions as (
+    select id, row_number() over (order by case when (storefront->>'promotionPriority') ~ '^[0-9]{1,6}$' then (storefront->>'promotionPriority')::integer else 100 end, id) - 1 as place, count(*) over () as total
+    from public.products where is_available and id<>3 and storefront->>'featuredPromotion'='true'
+  ), choices as (
+    select p.id, case when p.id=3 then 0 when f.id is not null then 1 else 2 end as spotlight, md5(p_day::text||':'||p.id::text) as rank
+    from public.products p left join promotions f on f.id=p.id
+    where p.is_available and (f.id is null or f.place=(p_day-date '1970-01-01')%f.total)
+    order by spotlight,rank limit 8
+  )
+  select p_day,coalesce(array_agg(id order by spotlight,rank),array[]::bigint[]) from choices
   on conflict(day) do update set product_ids=excluded.product_ids,refreshed_at=now();
 end $$;
 revoke all on function public.refresh_store_daily_features(date) from public,anon,authenticated;

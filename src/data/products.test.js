@@ -4,10 +4,14 @@ import { getSaleInfo } from '../lib/pricing';
 import { addItemToCart, cartSubtotal, parseProductUnit } from '../lib/cart';
 import { getDailyDiscountedProducts, getDailyFeaturedDeals } from '../lib/discounts';
 
+// The three launch offers take turns in the daily rail, one a day.
+const featuredWithinThreeDays = (id) => ['2026-09-30', '2026-10-01', '2026-10-02']
+  .filter((day) => getDailyFeaturedDeals(products, 8, day).some((product) => product.id === id)).length;
+
 describe('product catalog integrity', () => {
   it('exports a non-empty product list (full catalog retained)', () => {
     expect(products.length).toBeGreaterThanOrEqual(150);
-    expect(products.length).toBe(161);
+    expect(products.length).toBe(162);
   });
 
   it('has the expected category list including All', () => {
@@ -105,8 +109,8 @@ describe('product catalog integrity', () => {
     for (const dateSeed of ['2026-09-30', '2026-10-01']) {
       const dailyCatalog = getDailyDiscountedProducts(products, { dateSeed });
       expect(dailyCatalog.find((product) => product.id === 195).compareAtPrice).toBe(20);
-      expect(getDailyFeaturedDeals(dailyCatalog, 8, dateSeed).map((product) => product.id)).toContain(195);
     }
+    expect(featuredWithinThreeDays(195)).toBe(1);
     expect(products.filter((product) => product.promotionalPopup).map((product) => product.id)).toEqual([193]);
   });
 
@@ -130,7 +134,7 @@ describe('product catalog integrity', () => {
     for (const date of ['2026-09-30', '2026-10-01']) {
       const dailyCatalog = getDailyDiscountedProducts(products, date);
       expect(dailyCatalog.find((product) => product.id === 194).compareAtPrice).toBe(15);
-      expect(getDailyFeaturedDeals(dailyCatalog, 8, date).map((product) => product.id)).toContain(194);
     }
+    expect(featuredWithinThreeDays(194)).toBe(1);
   });
 });

@@ -98,6 +98,13 @@ describe('getDailyFeaturedDeals', () => {
     expect(deals[1].id).toBe(193);
   });
 
+  it('shows one featured promotion a day and a different one the next day', () => {
+    const more = [...sampleProducts, { id: 194, name: 'Curd', category: 'Milk Products', price: 10, featuredPromotion: true }, { id: 195, name: 'White Butter', category: 'Milk Products', price: 15, featuredPromotion: true }];
+    const promos = ['2026-12-27', '2026-12-28', '2026-12-29'].map((day) => getDailyFeaturedDeals(more, 6, day).filter((d) => d.featuredPromotion).map((d) => d.id));
+    expect(promos.every((ids) => ids.length === 1)).toBe(true);
+    expect(new Set(promos.flat())).toEqual(new Set([193, 194, 195]));
+  });
+
   it('returns the requested number of unique deals', () => {
     const deals = getDailyFeaturedDeals(sampleProducts, 6, '2026-09-10');
     expect(deals.length).toBe(6);
